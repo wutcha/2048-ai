@@ -65,9 +65,10 @@ def free_spaces(board):
 
 def spawn_tile(board):
     spaces = free_spaces(board)
-    change = random.choice(spaces)
-    two_or_four = random.random()
-    return change, 1 if two_or_four < 0.9 else 2
+    change_position = random.choice(spaces)
+    two_or_four = random.random() # 90% chance of 2, 10% chance of 4
+
+    return change_position, 1 if two_or_four < 0.9 else 2
 
 class Game:
     def __init__(self, presets = {}, seed = 42):
