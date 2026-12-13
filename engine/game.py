@@ -1,0 +1,104 @@
+import random
+
+def slide_row_left(row):
+    new_row = row.copy()
+    lo, score = 0,0
+    for i in range(1,4):
+        if new_row[i]==0: continue
+        while lo < i:
+            if new_row[lo] == 0:
+                new_row[lo], new_row[i] = new_row[i], 0
+                break
+            elif new_row[lo] == new_row[i]:
+                new_row[lo], new_row[i] = new_row[lo]+1,0
+                score += (1<<(new_row[lo]))
+                lo+=1
+                break
+            lo += 1
+    return new_row, score
+
+def transpose(board):
+    return [list(r) for r in zip(*board)]
+
+def move(board, direction):
+    score = 0
+    new_board = [list(r) for r in board]
+    if direction == "LEFT":
+        for i in range(4):
+            new_board[i], score_increase = slide_row_left(new_board[i])
+            score += score_increase
+    elif direction == "RIGHT":
+        for i in range(4):
+            new_board[i][::-1], score_increase = slide_row_left(new_board[i][::-1])
+            score += score_increase
+    elif direction == "DOWN":
+        transpose_board = transpose(new_board)
+        for i in range(4):
+            transpose_board[i][::-1], score_increase = slide_row_left(transpose_board[i][::-1])
+            score += score_increase
+        new_board = transpose(transpose_board)
+    elif direction == "UP":
+        transpose_board = transpose(new_board)
+        for i in range(4):
+            transpose_board[i], score_increase = slide_row_left(transpose_board[i])
+            score += score_increase
+        new_board = transpose(transpose_board)
+    else:
+        raise ValueError(f"Not valid direction: {direction}")
+    return new_board, score
+
+def legal_moves(board):
+    legal = set()
+    if move(board, "LEFT")[0] != board:
+        legal.add("LEFT")
+    if move(board, "RIGHT")[0] != board:
+        legal.add("RIGHT")
+    if move(board, "DOWN")[0] != board:
+        legal.add("DOWN")
+    if move(board, "UP")[0] != board:
+        legal.add("UP")
+    return legal
+
+def free_spaces(board):
+    positions = [(i,j) for j in range(4) for i in range(4) if board[i][j] == 0]
+    return positions
+
+def spawn_tile(board):
+    spaces = free_spaces(board)
+    change = random.choice(spaces)
+    two_or_four = random.random()
+    return change, 1 if two_or_four < 0.9 else 2
+
+class Game:
+    def __init__(self, presets = {}, seed = 42):
+        self.board = [[0]*4 for i in range(4)]
+        self.score = 0
+
+        if presets: # manual board setting for testing
+            for pair, value in presets.items():
+                self.board[pair[0]][pair[1]] = value
+        else: # seed generated random start
+            random.seed(seed)
+            start, value = spawn_tile(self.board)
+            self.board[start[0]][start[1]] = value
+            start, value = spawn_tile(self.board)
+            self.board[start[0]][start[1]] = value
+
+    def __str__(self):
+        return f"{self.board[0]}\n{self.board[1]}\n{self.board[2]}\n{self.board[3]}"
+
+if __name__ == "__main__":
+    g = Game(presets={(1,2): 3, (1,3): 3})
+    while True:
+        if not legal_moves:
+            print(f"GAME OVER!!! SCORE: {g.score}")
+            break
+        print(g)
+        s = input("Move(UP/DOWN/LEFT/R): ")
+        while s not in legal_moves(g.board):
+            s = input(f"{s} not valid. Try again: ")
+        
+        g.board, score = move(g.board, s)
+        g.score += score
+        start, value = spawn_tile(g.board)
+        g.board[start[0]][start[1]] = value
