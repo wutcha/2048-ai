@@ -88,6 +88,18 @@ class Game:
     def __str__(self):
         return "\n".join(" ".join(str(num) for num in row) for row in self.board)
 
+    def next_turn(self, direction):
+        if direction not in legal_moves(self.board): raise ValueError(f"Not valid move: {direction}")
+
+        self.board, score_inc = move(self.board, direction)
+        self.score += score_inc
+        self.max = max(max(row) for row in self.board)
+
+        next_spawn, value = spawn_tile(self.board)
+        self.board[next_spawn[0]][next_spawn[1]] = value
+
+
+
 if __name__ == "__main__":
     g = Game(presets={(1,2): 3, (1,3): 3})
     moves = {"D": "DOWN", "U": "UP", "L": "LEFT", "R": "RIGHT"}
