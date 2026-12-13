@@ -48,41 +48,45 @@ def move(board, direction):
     return new_board, score
 
 def legal_moves(board):
-    legal = set()
-    if move(board, "LEFT")[0] != board:
-        legal.add("LEFT")
-    if move(board, "RIGHT")[0] != board:
-        legal.add("RIGHT")
+    legal = []
     if move(board, "DOWN")[0] != board:
-        legal.add("DOWN")
+        legal.append("DOWN")
+    if move(board, "LEFT")[0] != board:
+        legal.append("LEFT")
+    if move(board, "RIGHT")[0] != board:
+        legal.append("RIGHT")
     if move(board, "UP")[0] != board:
-        legal.add("UP")
+        legal.append("UP")
     return legal
 
 def free_spaces(board):
     positions = [(i,j) for j in range(4) for i in range(4) if board[i][j] == 0]
     return positions
 
-def spawn_tile(board):
+def spawn_tile(board, rng):
     spaces = free_spaces(board)
-    change_position = random.choice(spaces)
-    two_or_four = random.random() # 90% chance of 2, 10% chance of 4
-
+    change_position = rng.choice(spaces)
+    two_or_four = rng.random() # 90% chance of 2, 10% chance of 4
     return change_position, 1 if two_or_four < 0.9 else 2
+
+def game_over(game):
+    return not legal_moves(game.board)
 
 class Game:
     def __init__(self, presets = {}, seed = 42):
         self.board = [[0]*4 for i in range(4)]
         self.score = 0
+        self.max_tile = 0
+        self.moves = 0
+        self.rng = random.Random(seed)
 
         if presets: # manual board setting for testing
             for pair, value in presets.items():
                 self.board[pair[0]][pair[1]] = value
         else: # seed generated random start
-            random.seed(seed)
-            start, value = spawn_tile(self.board)
+            start, value = spawn_tile(self.board, self.rng)
             self.board[start[0]][start[1]] = value
-            start, value = spawn_tile(self.board)
+            start, value = spawn_tile(self.board, self.rng)
             self.board[start[0]][start[1]] = value
 
     def __str__(self):
@@ -93,26 +97,24 @@ class Game:
 
         self.board, score_inc = move(self.board, direction)
         self.score += score_inc
-        self.max = max(max(row) for row in self.board)
+        self.moves += 1
+        self.max_tile = max(self.max_tile,max(max(row) for row in self.board))
 
-        next_spawn, value = spawn_tile(self.board)
+        next_spawn, value = spawn_tile(self.board, self.rng)
         self.board[next_spawn[0]][next_spawn[1]] = value
-
-
 
 if __name__ == "__main__":
     g = Game(presets={(1,2): 3, (1,3): 3})
     moves = {"D": "DOWN", "U": "UP", "L": "LEFT", "R": "RIGHT"}
     while True:
-        if not legal_moves:
+        if not legal_moves(g.board):
             print(f"GAME OVER!!! SCORE: {g.score}")
             break
         print(g)
         s = input("Move(U/D/L/R): ")
         while moves[s] not in legal_moves(g.board):
             s = input(f"{s} not valid. Try again: ")
-        
-        g.board, score = move(g.board, moves[s])
-        g.score += score
-        start, value = spawn_tile(g.board)
-        g.board[start[0]][start[1]] = value
+
+        g.next_turn(moves[s])
+        print(g.score)
+
