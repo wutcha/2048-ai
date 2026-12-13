@@ -86,20 +86,21 @@ class Game:
             self.board[start[0]][start[1]] = value
 
     def __str__(self):
-        return f"{self.board[0]}\n{self.board[1]}\n{self.board[2]}\n{self.board[3]}"
+        return "\n".join(" ".join(str(num) for num in row) for row in self.board)
 
 if __name__ == "__main__":
     g = Game(presets={(1,2): 3, (1,3): 3})
+    moves = {"D": "DOWN", "U": "UP", "L": "LEFT", "R": "RIGHT"}
     while True:
         if not legal_moves:
             print(f"GAME OVER!!! SCORE: {g.score}")
             break
         print(g)
-        s = input("Move(UP/DOWN/LEFT/R): ")
-        while s not in legal_moves(g.board):
+        s = input("Move(U/D/L/R): ")
+        while moves[s] not in legal_moves(g.board):
             s = input(f"{s} not valid. Try again: ")
         
-        g.board, score = move(g.board, s)
+        g.board, score = move(g.board, moves[s])
         g.score += score
         start, value = spawn_tile(g.board)
         g.board[start[0]][start[1]] = value
