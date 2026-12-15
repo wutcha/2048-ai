@@ -48,3 +48,18 @@ Average moves: 223.707
 | 7 | 400 |
 | 6 | 89 | 
 | 5 | 7 | 
+
+### MonteCarloAgent
+Core Strategy: At each turn for each legal move, simulate k full games (with a max move depth). Return the move with the highest average score.  
+MonteCarlo(k=10, RandomAgent, cap_moves=50), 50 trials  
+Time: 958.8407 seconds
+Average score: 16246.0  
+Median score: 15476  
+Max score: 34796  
+Average moves: 911.74  
+| Tile | Count |
+|---|---|
+| 11 | 12 |
+| 10 | 30 |
+| 9 | 6 |
+| 8 | 2 |
