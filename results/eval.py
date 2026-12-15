@@ -1,6 +1,8 @@
-import engine.game as game
-import agents.simple_agents as simple
-import random
+from engine import game
+from agents import simple_agents as simple
+import random, time
+from collections import Counter
+import matplotlib
 
 def run(agent, trials, agent_seed=0):
     scores = []
@@ -21,10 +23,14 @@ def run(agent, trials, agent_seed=0):
     return scores, moves, max_values
 
 if __name__ == "__main__":
-    runs = [run(agent, 100, 1) for agent in [simple.RandomAgent, simple.GreedyAgent, simple.CornerAgent]]
+    current = time.perf_counter()
+    runs = [run(agent, 100, 2) for agent in [simple.RandomAgent, simple.GreedyAgent, simple.CornerAgent]]
+    print(f"Time: {(time.perf_counter()-current)}")
     agents = ["random", "greedy", "corner"]
+
     for name, agent in zip(agents,runs):
         print(f"Agent type number: {name}")
         print(f"Average score: {sum(agent[0])/len(agent[0])} | Median score: {sorted(agent[0])[50]} | Average moves: {sum(agent[1])/len(agent[1])}")
         print(f"Highest tile: {max(agent[2])}")
-            
+        c = Counter(agent[2])
+        print(c)
