@@ -3,13 +3,12 @@ import random
 
 class Agent():
     def __init__(self, seed=0):
+        self.seed = seed
         self.rng = random.Random(seed)
     def reset(self, seed):
         self.rng = random.Random(seed)
 
 class RandomAgent(Agent):
-    def __init__(self, seed=0):
-        self.rng = random.Random(seed)
     def choose_move(self, board):
         return self.rng.choice(game.legal_moves(board))
 
