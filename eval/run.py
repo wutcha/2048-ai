@@ -24,13 +24,23 @@ def run(agent, trials, agent_seed=0):
 
 if __name__ == "__main__":
     current = time.perf_counter()
-    runs = [run(agent, 100, 2) for agent in [simple.RandomAgent, simple.GreedyAgent, simple.CornerAgent]]
-    print(f"Time: {(time.perf_counter()-current)}")
     agents = ["random", "greedy", "corner"]
+    #runs = [run(agent, 100, 2) for agent in [simple.RandomAgent, simple.GreedyAgent, simple.CornerAgent]]
+    #print(f"Time: {(time.perf_counter()-current)}")
+
+    runs = []
+
+    for agent, agentclass in zip(agents, [simple.RandomAgent, simple.GreedyAgent, simple.CornerAgent]):
+        current = time.perf_counter()
+        r = run(agentclass, 1000, 0)
+        stop = time.perf_counter()
+        print(f"Time for {agent}: {(stop-current)}")
+        runs.append(r)
 
     for name, agent in zip(agents,runs):
         print(f"Agent type number: {name}")
-        print(f"Average score: {sum(agent[0])/len(agent[0])} | Median score: {sorted(agent[0])[50]} | Average moves: {sum(agent[1])/len(agent[1])}")
+        print(f"Average score: {sum(agent[0])/len(agent[0])} | Median score: {sorted(agent[0])[50]} | Max score: {max(agent[0])}")
+        print(f"Average moves: {sum(agent[1])/len(agent[1])}")
         print(f"Highest tile: {max(agent[2])}")
         c = Counter(agent[2])
         print(c)
