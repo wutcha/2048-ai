@@ -1,19 +1,17 @@
-import engine.game as game
+from engine import game
 import random
 from agents.simple_agents import Agent
 
 def simulate(board, start_dir, agent, rng, cap_moves):
     sim_board, total = game.move(board, start_dir)
-    spawn, value = game.spawn_tile(sim_board, rng=rng)
-    sim_board[spawn[0]][spawn[1]]=value
+    game.add_tile(sim_board,*game.spawn_tile(sim_board, rng))
     legal_moves = game.legal_moves(sim_board)
 
     while legal_moves and cap_moves:
         direction = agent.choose_move(sim_board)
         sim_board, points_increase = game.move(sim_board,direction)
         total += points_increase
-        spawn, value = game.spawn_tile(sim_board, rng=rng)
-        sim_board[spawn[0]][spawn[1]]=value
+        game.add_tile(sim_board,*game.spawn_tile(sim_board, rng))
         legal_moves = game.legal_moves(sim_board)
         cap_moves -= 1
     return total

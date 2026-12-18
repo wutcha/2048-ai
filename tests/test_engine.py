@@ -1,5 +1,5 @@
 import pytest
-from engine.game import slide_row_left, move, legal_moves, free_spaces
+from engine.game import slide_row_left, move, legal_moves, free_spaces, spawn_tile, add_tile
 from engine.game import Game
 
 def test_slide_row_left():
@@ -24,6 +24,12 @@ def test_free_spaces():
     assert not free_spaces([[1,1,1,1],[1,1,1,1],[1,1,1,1],[1,1,1,1]])
     assert len(free_spaces([[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]])) == 16
 
+def test_add_tile():
+    first_board = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]
+    second_board = [list(r) for r in first_board]
+    add_tile(second_board,(0,0),2)
+    assert second_board!=first_board
+    assert second_board==[[2,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]
         
         
             

@@ -1,4 +1,4 @@
-import engine.game as game
+from engine import game
 import random
 
 class Agent():

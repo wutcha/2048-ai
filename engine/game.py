@@ -72,6 +72,9 @@ def spawn_tile(board, rng):
 def game_over(game):
     return not legal_moves(game.board)
 
+def add_tile(board, new_pos, tile):
+    board[new_pos[0]][new_pos[1]]=tile
+
 class Game:
     def __init__(self, presets = {}, seed = 42):
         self.board = [[0]*4 for i in range(4)]
@@ -84,10 +87,8 @@ class Game:
             for pair, value in presets.items():
                 self.board[pair[0]][pair[1]] = value
         else: # seed generated random start
-            start, value = spawn_tile(self.board, self.rng)
-            self.board[start[0]][start[1]] = value
-            start, value = spawn_tile(self.board, self.rng)
-            self.board[start[0]][start[1]] = value
+            add_tile(self.board,*spawn_tile(self.board, self.rng))
+            add_tile(self.board,*spawn_tile(self.board, self.rng))
 
     def __str__(self):
         return "\n".join(" ".join(str(num) for num in row) for row in self.board)
@@ -100,8 +101,7 @@ class Game:
         self.moves += 1
         self.max_tile = max(self.max_tile,max(max(row) for row in self.board))
 
-        next_spawn, value = spawn_tile(self.board, self.rng)
-        self.board[next_spawn[0]][next_spawn[1]] = value
+        add_tile(self.board,*spawn_tile(self.board, self.rng))
 
 if __name__ == "__main__":
     g = Game(presets={(1,2): 3, (1,3): 3})
