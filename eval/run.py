@@ -34,23 +34,24 @@ if __name__ == "__main__":
     #print(f"Time: {(time.perf_counter()-current)}")
 
     runs = []
+    # for agent, agentclass in zip(agents, [simple.RandomAgent(0), simple.GreedyAgent(0), simple.CornerAgent(0)]):
+    #     current = time.perf_counter()
+    #     r = run(agentclass, 1000)
+    #     stop = time.perf_counter()
+    #     print(f"Time for {agent}: {(stop-current)}")
+    #     runs.append(r)
 
-    for agent, agentclass in zip(agents, [simple.RandomAgent(0), simple.GreedyAgent(0), simple.CornerAgent(0)]):
-        current = time.perf_counter()
-        r = run(agentclass, 1000)
-        stop = time.perf_counter()
-        print(f"Time for {agent}: {(stop-current)}")
-        runs.append(r)
+    # special_agents = [ExpectimaxAgent(heuristic=empty_cells,depth=1),
+    #                   ExpectimaxAgent(heuristic=empty_cells,depth=2),
+    #                   ExpectimaxAgent(heuristic=weighted,depth=1),
+    #                   ExpectimaxAgent(heuristic=weighted,depth=2)
+    #                   ]
 
-    special_agents = [ExpectimaxAgent(heuristic=empty_cells,depth=1),
-                      ExpectimaxAgent(heuristic=empty_cells,depth=2),
-                      ExpectimaxAgent(heuristic=weighted,depth=1),
-                      ExpectimaxAgent(heuristic=weighted,depth=2)
-                      ]
+    # for agent in special_agents:
+    #     r = run(agent, 100)
+    #     runs.append(r)
 
-    for agent in special_agents:
-        r = run(agent, 100)
-        runs.append(r)
+    runs.append(run(ExpectimaxAgent(heuristic=weighted,depth=3), 10))
 
     for agent in runs:
         #print(f"Agent type number: {name}")
