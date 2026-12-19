@@ -5,8 +5,8 @@ class Agent():
     def __init__(self, seed=0):
         self.seed = seed
         self.rng = random.Random(seed)
-    def reset(self, seed):
-        self.rng = random.Random(seed)
+    def reset(self):
+        self.rng = random.Random(self.seed)
 
 class RandomAgent(Agent):
     def choose_move(self, board):

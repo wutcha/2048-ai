@@ -1,8 +1,4 @@
 # Super base log
-## Simple Agents (Random, Greedy, Corner)
-**Date**: 12-14-2026  
-**Games Run**: 1000  
-**Seed Selection**: 0->1000
 ### RandomAgent  
 Core Strategy: Select randomly between valid moves each turn.  
 Seed: 0  
@@ -64,3 +60,15 @@ Average moves: 911.74
 | 9 | 6 |
 | 8 | 2 |
 
+### ExpectimaxAgent
+Core Strategy: Follow expectimax algorithm. Simplified, choose move that returns greatest expected value if choosing the "best" future moves.  
+| Agent | Settings | Games | Mean | Median | Avg moves | %512 | %1024 | %2048 | %4096 | s/move |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Random | — | 1000 | 1127 | 1076 | 121 | 0% | 0% | 0% | 0% | 0.000024 |
+| Greedy | — | 1000 | 3031 | 2808 | 256 | 12.8% | 0% | 0% | 0% | 0.000031 |
+| Corner | — | 1000 | 2524 | 2452 | 224 | 4.3% | 0% | 0% | 0% | 0.000023 |
+| MonteCarlo | k=10, cap=50 | 50 | 16246 | 15476 | 912 | 96% | 84% | 24% | 0% | — |
+| Expectimax | d=1, empty cells | 100 | 3376 | 3040 | 277 | 21% | 1% | 0% | 0% | 0.000083 |
+| Expectimax | d=2, empty cells | 100 | 9022 | 7320 | 577 | 91% | 35% | 0% | 0% | 0.0020 |
+| Expectimax | d=1, snake (r=2) | 100 | 3319 | 3060 | 268 | 16% | 1% | 0% | 0% | 0.00010 |
+| Expectimax | d=2, snake (r=2) | 100 | 40511 | 36252 | 1970 | 99% | 97% | 81% | 39% | 0.0022 |
