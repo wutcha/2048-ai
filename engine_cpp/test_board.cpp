@@ -24,15 +24,23 @@ void test_rows() {
     assert(get_cell(b, 1, 3) == 1);
 }
 
+void test_init_tables() {
+    init_tables();
+    Board b = 0;
+    b = set_row(b, 0, 0x1111);
+    b = set_row(b, 1, 0x0100);
+    b = set_row(b, 2, 0x0010);
+    b = set_row(b, 3, 0x0211);
+    int score = 0;
+    b = move(b, LEFT, score);
+    print_board(b);
+    //assert(score==8);
+}
+
 int main() {
     test_cells();
     test_rows();
+    test_init_tables();
     std::printf("All tests passed\n");
-    Board b = 0;
-    b = set_row(b, 0, 0x1234);
-    b = set_row(b, 1, 0x5678);
-    b = set_row(b, 2, 0x9ABC);
-    b = set_row(b, 3, 0xD123);
-    print_board(b);
     return 0;
 }

@@ -24,3 +24,5 @@ Board set_cell(Board b, int r, int c, int value);
 Row get_row(Board b, int r);
 Board set_row(Board b, int r, Row values);
 void print_board(Board b);
+void init_tables();
+Board move(Board b, Dir d, int& score);
