@@ -54,6 +54,21 @@ static Row slide_row_left(Row r, int& score) {
     return r;
 }
 
+static Row reverse_row(Row r) {
+    return ((r & 0xF) << 12) | (((r>>4) & 0xF) << 8) | (((r>>8) & 0xF) << 4) | (r>>12); 
+}
+
+static Board transpose_board(Board b) {
+    Board new_b = 0;
+    for (int row = 0; row < 4; ++row) {
+        for (int col = row; col < 4; ++col) {
+            new_b = set_cell(new_b, row, col, get_cell(b, col, row));
+            new_b = set_cell(new_b, col, row, get_cell(b, row, col));
+        }
+    }
+    return new_b;
+}
+
 void init_tables() {
     for(int i = 0; i < (1<<16); ++i){
         int score = 0;
@@ -64,13 +79,38 @@ void init_tables() {
 
 Board move(Board b, Dir d, int& score) {
     Board new_b = 0;
-    switch d (d == LEFT) {
-        for (int r = 0; r < 4; ++r) {
-            score += score_left_table[get_row(b, r)];
-            new_b = set_row(new_b, r, row_left_table[get_row(b, r)]);
-        }
-    } else {
-        throw std::invalid_argument("Not valid direction");
+    switch (d) {
+        case LEFT:
+            for (int r = 0; r < 4; ++r) {
+                score += score_left_table[get_row(b, r)];
+                new_b = set_row(new_b, r, row_left_table[get_row(b, r)]);
+            }
+            break;
+        case RIGHT:
+            for (int r = 0; r < 4; ++r) {
+                score += score_left_table[reverse_row(get_row(b, r))];
+                new_b = set_row(new_b, r, reverse_row(row_left_table[reverse_row(get_row(b, r))]));
+            }
+            break;
+        case UP:
+            new_b = transpose_board(b);
+            for (int r = 0; r < 4; ++r) {
+                score += score_left_table[get_row(new_b, r)];
+                new_b = set_row(new_b, r, row_left_table[get_row(new_b, r)]);
+            }
+            new_b = transpose_board(new_b);
+            break;
+        case DOWN:
+            new_b = transpose_board(b);
+            for (int r = 0; r < 4; ++r) {
+                score += score_left_table[reverse_row(get_row(new_b, r))];
+                new_b = set_row(new_b, r, reverse_row(row_left_table[reverse_row(get_row(new_b, r))]));
+            }
+            new_b = transpose_board(new_b);
+            break;
+        default:
+            throw std::invalid_argument("Not valid direction");
+            break;
     }
     return new_b;
 }

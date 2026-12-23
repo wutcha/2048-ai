@@ -28,12 +28,13 @@ void test_init_tables() {
     init_tables();
     Board b = 0;
     b = set_row(b, 0, 0x1111);
-    b = set_row(b, 1, 0x0100);
-    b = set_row(b, 2, 0x0010);
+    b = set_row(b, 1, 0x1130);
+    b = set_row(b, 2, 0x3111);
     b = set_row(b, 3, 0x0211);
     int score = 0;
-    b = move(b, LEFT, score);
+    b = move(b, DOWN, score);
     print_board(b);
+
     //assert(score==8);
 }
 
