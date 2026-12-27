@@ -33,9 +33,9 @@ void test_init_tables() {
     b = set_row(b, 2, 0x0000);
     b = set_row(b, 3, 0x0211);
     int score = 0;
-    b = move(b, DOWN, score);
+    b = move(b, UP, score);
     print_board(b);
-    std::cout<<legal_moves(b)<<'\n';
+    //std::cout<<legal_moves(b)<<'\n';
 
     //assert(score==8);
 }

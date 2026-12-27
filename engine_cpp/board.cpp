@@ -58,15 +58,25 @@ static Row reverse_row(Row r) {
     return ((r & 0xF) << 12) | (((r>>4) & 0xF) << 8) | (((r>>8) & 0xF) << 4) | (r>>12); 
 }
 
+/*
+in hex:
+0 shift: 0, 5, 10, 15 -> 0, 5, 10, 15
+3 shift: 1, 6, 11 <-> 4, 9, 14
+6 shift: 2, 7 <-> 8, 13
+9 shift: 3 <-> 12
+
+*/
+
 static Board transpose_board(Board b) {
-    Board new_b = 0;
-    for (int row = 0; row < 4; ++row) {
-        for (int col = row; col < 4; ++col) {
-            new_b = set_cell(new_b, row, col, get_cell(b, col, row));
-            new_b = set_cell(new_b, col, row, get_cell(b, row, col));
-        }
-    }
-    return new_b;
+    constexpr Board no_shift = 0xF0000F0000F0000F;
+    constexpr Board left_three = 0x0000F0000F0000F0;
+    constexpr Board right_three = 0x0F0000F0000F0000;
+    constexpr Board left_six = 0x00000000F0000F00;
+    constexpr Board right_six = 0x00F0000F00000000;
+    constexpr Board left_nine = 0x000000000000F000;
+    constexpr Board right_nine = 0x000F000000000000;
+
+    return (b&no_shift) | ((b&left_three)<<12) | ((b&right_three)>>12) | ((b&left_six)<<24) | ((b&right_six)>>24) | ((b&left_nine)<<36) | ((b&right_nine)>>36);
 }
 
 void init_tables() {

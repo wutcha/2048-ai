@@ -76,8 +76,9 @@ Core Strategy: Follow expectimax algorithm. Simplified, choose move that returns
 
 ### C++ speedup log:
 1k random boards, 10k moves on each:  
-| File | moves/sec |
-| --- | --- |
-| `bench.cpp` | 40.4 million |
-| `bench.py` | 0.55 million |
-**~73x speedup**
+| edit | moves/sec | speedup |
+| --- | --- | --- |
+| `bench.py` | 0.55 million | - |
+| `bench.cpp` | 40.4 million | **~73x**|
+| updated `transpose_board` looping | 49.5 million | **~90x** |
+| bitmasks for `transpose_board` | 102.3 million | **~183x** |
