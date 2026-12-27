@@ -26,3 +26,5 @@ Board set_row(Board b, int r, Row values);
 void print_board(Board b);
 void init_tables();
 Board move(Board b, Dir d, int& score);
+Board move(Board b, Dir d);
+int legal_moves(Board b);

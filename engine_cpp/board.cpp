@@ -114,3 +114,20 @@ Board move(Board b, Dir d, int& score) {
     }
     return new_b;
 }
+
+Board move(Board b, Dir d) {
+    int unused = 0;
+    return move(b, d, unused);
+}
+
+int legal_moves(Board b) {
+    int moves = 0;
+    for (int i = 0; i < 4; ++i) {
+        Dir d = static_cast<Dir>(i);
+        Board new_b = move(b, d);
+        if(new_b != b) {
+            moves|=(1<<d);
+        }
+    }
+    return moves;
+}
