@@ -73,3 +73,11 @@ Core Strategy: Follow expectimax algorithm. Simplified, choose move that returns
 | Expectimax | d=1, snake (r=2) | 100 | 3319 | 3060 | 268 | 16% | 1% | 0% | 0% | 0.00010 |
 | Expectimax | d=2, snake (r=2) | 100 | 40511 | 36252 | 1970 | 99% | 97% | 81% | 39% | 0.0022 |
 | Expectimax | d=3, snake (r=2) | 10 | 82011 | 80448 | 3654 | 100% | 100% | 90% | 70% | 0.0447
+
+### C++ speedup log:
+1k random boards, 10k moves on each:  
+| File | moves/sec |
+| --- | --- |
+| `bench.cpp` | 40.4 million |
+| `bench.py` | 0.55 million |
+**~73x speedup**
