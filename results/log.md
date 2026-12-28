@@ -93,3 +93,9 @@ testing choose_move
 | cpp(cache)/d=3 | 0.00031 | 69.3x |
 | cpp(cache + snake_table precompute)/d=2 | 0.0000138 | 101x |
 | cpp(cache + snake_table precompute)/d=3 | 0.000155 | 139x |
+
+### a bunch of expectimax heuristics testing now!
+| heuristic | Settings | Games | Mean | Median | Avg moves | %512 | %1024 | %2048 | %4096 | %8192 | %16384 | s/move |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| snake (r=2) | d=3 | 1000 | 78354 | 76616 | 3508 | 100% | 99.6% | 97.7% | 79.3% | 23.3% | 0.2% | 0.00034 |
+| snake (r=2) | d=4 | 100 | 95729 | 79936 | 4186 | 100% | 100% | 98% | 88% | 37% | 1% | 0.0047 |
