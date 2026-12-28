@@ -17,7 +17,7 @@ static Dir parse_dir(const std::string& s) {
 
 int main() {
     init_tables();
-    ExpectimaxAgent agent(3);
+    ExpectimaxAgent agent(2);
     std::ifstream in("expected.txt");
     Board b; std::string dir;
     double total_time = 0.0;

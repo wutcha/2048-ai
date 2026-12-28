@@ -78,9 +78,9 @@ Core Strategy: Follow expectimax algorithm. Simplified, choose move that returns
 | edit | moves/sec | speedup |
 | --- | --- | --- |
 | `bench.py` | 0.55 million | - |
-| `bench.cpp` | 40.4 million | **~73x**|
-| updated `transpose_board` looping | 49.5 million | **~90x** |
-| bitmasks for `transpose_board` | 102.3 million | **~183x** |
+| `bench.cpp` | 40.4 million | 73x|
+| updated `transpose_board` looping | 49.5 million | 90x |
+| bitmasks for `transpose_board` | 102.3 million | **183x** |
 
 testing choose_move  
 | program/depth | sec/move | speedup |
@@ -89,3 +89,5 @@ testing choose_move
 | cpp(no cache)/d=2 | 0.000035 | 40x |
 | python/d=3 | 0.0215 | - |
 | cpp(no cache)/d=3 | 0.00091 | 23.6x |
+| cpp(cache)/d=2 | 0.00003 | 46.7x |
+| cpp(cache)/d=3 | 0.00031 | 69.3x |
