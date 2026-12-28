@@ -5,28 +5,55 @@ from agents.expectimax import ExpectimaxAgent, empty_cells, weighted, combine
 from agents.cpp_expectimax import CppExpectimaxAgent
 import time
 from collections import Counter
+from multiprocessing import Pool
 
-def run(agent, trials):
-    scores = []
-    moves = []
-    max_values = []
+def play_one(job):
+    agent_cls, kwargs, seed = job
+    agent = agent_cls(**kwargs)
+    g = game.Game(seed=seed)
     move_times = []
-    for trial in range(trials):
-        g = game.Game(seed=trial)
+    while not game.game_over(g):
         t0 = time.perf_counter()
-        while not game.game_over(g):
-            t00 = time.perf_counter()
-            next_move = agent.choose_move(g.board)
-            g.next_turn(next_move)
-            move_times.append(time.perf_counter()-t00)
-            #print(f"move:{next_move} | time per move: {time.perf_counter()-t00:.2f}",flush=True)
-            #print(g,flush=True)
-        scores.append(g.score)
-        moves.append(g.moves)
-        max_values.append(g.max_tile)
-        print(f"game {trial+1}/{trials}: score={g.score}, max_tile={2**g.max_tile}, {time.perf_counter() - t0:.1f}s", flush=True)
-        agent.reset()
+        next_move = agent.choose_move(g.board)
+        g.next_turn(next_move)
+        move_times.append(time.perf_counter() - t0)
+    return seed, g.score, g.moves, g.max_tile, move_times
+
+def run(agent, kwargs, trials, workers=1):
+    jobs = [(agent, kwargs, seed) for seed in range(trials)]
+    results = []
+    with Pool(workers) as pool:
+        for i, res in enumerate(pool.imap_unordered(play_one, jobs), 1):
+            results.append(res)
+            print(f"{i}/{trials}: seed={res[0]} score={res[1]}, max_tile={2**res[3]}", flush=True)
+
+    results.sort()
+    scores = [r[1] for r in results]
+    moves = [r[2] for r in results]
+    max_values = [r[3] for r in results]
+    move_times = [t for r in results for t in r[4]]
     return scores, moves, max_values, move_times
+
+    # scores = []
+    # moves = []
+    # max_values = []
+    # move_times = []
+    # for trial in range(trials):
+    #     g = game.Game(seed=trial)
+    #     t0 = time.perf_counter()
+    #     while not game.game_over(g):
+    #         t00 = time.perf_counter()
+    #         next_move = agent.choose_move(g.board)
+    #         g.next_turn(next_move)
+    #         move_times.append(time.perf_counter()-t00)
+    #         #print(f"move:{next_move} | time per move: {time.perf_counter()-t00:.2f}",flush=True)
+    #         #print(g,flush=True)
+    #     scores.append(g.score)
+    #     moves.append(g.moves)
+    #     max_values.append(g.max_tile)
+    #     print(f"game {trial+1}/{trials}: score={g.score}, max_tile={2**g.max_tile}, {time.perf_counter() - t0:.1f}s", flush=True)
+    #     agent.reset()
+    # return scores, moves, max_values, move_times
 
 if __name__ == "__main__":
     current = time.perf_counter()
@@ -53,9 +80,12 @@ if __name__ == "__main__":
     #     runs.append(r)
 
     #runs.append(run(ExpectimaxAgent(heuristic=weighted,depth=2), 10))
-    runs.append(run(CppExpectimaxAgent(depth=3), 100))
+    #runs.append(run(CppExpectimaxAgent(depth=4), 100))
 
+    runs.append(run(CppExpectimaxAgent, {"depth": 3}, trials=1000, workers=24))
+    
     for agent in runs:
+        #print(agent)
         #print(f"Agent type number: {name}")
         print(f"Average score: {sum(agent[0])/len(agent[0])} | Median score: {sorted(agent[0])[len(agent[0])//2]} | Max score: {max(agent[0])}")
         print(f"Average moves: {sum(agent[1])/len(agent[1])}")
