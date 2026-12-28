@@ -1,4 +1,5 @@
 #include "expectimax.h"
+#include <algorithm>
 #include <limits>
 #include <vector>
 
@@ -20,9 +21,8 @@ ExpectimaxAgent::ExpectimaxAgent(int depth) {
 
 double ExpectimaxAgent::value_max(Board b, int depth) {
     if (!depth) return snake(b);
-    if (!legal_moves(b)) return 0;
 
-    double max_heuristic = std::numeric_limits<float>::lowest();
+    double max_heuristic = 0.0;
     for (int i = 0; i < 4; ++i) {
         Dir d = static_cast<Dir>(i);
         Board new_board = move(b, d);
@@ -52,10 +52,12 @@ double ExpectimaxAgent::value_chance(Board b, int depth) {
 
 Dir ExpectimaxAgent::choose_move(Board b) {
     Dir ret_direction = DOWN;
-    double max_value = 0;
+    double max_value = -std::numeric_limits<double>::infinity();
     for (int i = 0; i < 4; ++i) {
         Dir d = static_cast<Dir>(i);
-        double value = value_chance(move(b, d), max_depth);
+        Board new_board = move(b,d);
+        if (b == new_board) continue;
+        double value = value_chance(new_board, max_depth);
         if (value > max_value) {
             max_value = value;
             ret_direction = d;
