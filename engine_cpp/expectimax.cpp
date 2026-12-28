@@ -1,7 +1,9 @@
 #include "expectimax.h"
+#include <limits>
+#include <vector>
 
 static double snake(Board b) {
-    constexpr Board weights = 0xCDEFBA9845673210
+    constexpr Board weights = 0xCDEFBA9845673210;
 
     double total = 0;
     for (int i = 0; i < 4; ++i) {
@@ -13,18 +15,52 @@ static double snake(Board b) {
 }
 
 ExpectimaxAgent::ExpectimaxAgent(int depth) {
-    max_depth = depth
+    max_depth = depth;
 }
 
-double::ExpectimaxAgent value_max(Board b, int depth) {
-    
+double ExpectimaxAgent::value_max(Board b, int depth) {
+    if (!depth) return snake(b);
+    if (!legal_moves(b)) return 0;
+
+    double max_heuristic = std::numeric_limits<float>::lowest();
+    for (int i = 0; i < 4; ++i) {
+        Dir d = static_cast<Dir>(i);
+        Board new_board = move(b, d);
+        if (b != new_board) {
+            double tile_ev = ExpectimaxAgent::value_chance(new_board, depth);
+            max_heuristic = std::max(max_heuristic, tile_ev);
+        }
+    }
+
+    return max_heuristic;
 }
 
-double::ExpectimaxAgent value_chance(Board b, int depth) {
-
+double ExpectimaxAgent::value_chance(Board b, int depth) {
+    double total_heuristic = 0;
+    int n = 0;
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            if (!get_cell(b, i, j)) {
+                total_heuristic += (value_max(set_cell(b, i, j, 1), depth-1) * 0.9);
+                total_heuristic += (value_max(set_cell(b, i, j, 2), depth-1) * 0.1);
+                n++;
+            }
+        }
+    }
+    return total_heuristic/n;
 }
 
-Dir::ExpectimaxAgent choose_move(Board b) {
-
+Dir ExpectimaxAgent::choose_move(Board b) {
+    Dir ret_direction = DOWN;
+    double max_value = 0;
+    for (int i = 0; i < 4; ++i) {
+        Dir d = static_cast<Dir>(i);
+        double value = value_chance(move(b, d), max_depth);
+        if (value > max_value) {
+            max_value = value;
+            ret_direction = d;
+        }
+    }
+    return ret_direction;
 }
 
