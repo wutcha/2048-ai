@@ -91,3 +91,5 @@ testing choose_move
 | cpp(no cache)/d=3 | 0.00091 | 23.6x |
 | cpp(cache)/d=2 | 0.00003 | 46.7x |
 | cpp(cache)/d=3 | 0.00031 | 69.3x |
+| cpp(cache + snake_table precompute)/d=2 | 0.0000138 | 101x |
+| cpp(cache + snake_table precompute)/d=3 | 0.000155 | 139x |

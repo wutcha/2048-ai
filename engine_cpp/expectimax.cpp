@@ -3,22 +3,31 @@
 #include <limits>
 #include <vector>
 
-static double snake(Board b) {
-    constexpr Board weights = 0xCDEFBA9845673210;
+static double snake_table[4][1<<16];
 
-    double total = 0;
-    for (int i = 0; i < 4; ++i) {
-        for (int j = 0; j < 4; ++j) {
-            total += 1<<(get_cell(weights, i, j) + get_cell(b, i, j));
+static void init_snake_table() {
+    constexpr Board weights = 0xCDEFBA9845673210;
+    for (int i = 0; i < (1<<16); ++i) {
+        Row cur = Row(i);
+        for (int r = 0; r < 4; ++r) {
+            double total = 0.0;
+            for (int c = 0; c < 4; ++c) {
+                total += (1<<(get_cell(weights, r, c) + ((cur >> (4*c)) & 0xF)));
+            }
+            snake_table[r][i] = total;
         }
     }
-    return total;
+}
+
+static double snake(Board b) {
+    return snake_table[0][get_row(b,0)] + snake_table[1][get_row(b,1)] + snake_table[2][get_row(b,2)] + snake_table[3][get_row(b,3)];
 }
 
 ExpectimaxAgent::ExpectimaxAgent(int depth) {
     max_depth = depth;
     chance_cache.resize(depth+1);
     max_cache.resize(depth+1);
+    init_snake_table();
 }
 
 double ExpectimaxAgent::value_max(Board b, int depth) {
