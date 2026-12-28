@@ -2,6 +2,7 @@ from engine import game
 from agents import simple_agents as simple
 from agents.montecarlo import MonteCarloAgent
 from agents.expectimax import ExpectimaxAgent, empty_cells, weighted, combine
+from agents.cpp_expectimax import CppExpectimaxAgent
 import time
 from collections import Counter
 
@@ -51,7 +52,8 @@ if __name__ == "__main__":
     #     r = run(agent, 100)
     #     runs.append(r)
 
-    runs.append(run(ExpectimaxAgent(heuristic=weighted,depth=3), 10))
+    #runs.append(run(ExpectimaxAgent(heuristic=weighted,depth=2), 10))
+    runs.append(run(CppExpectimaxAgent(depth=3), 100))
 
     for agent in runs:
         #print(f"Agent type number: {name}")
