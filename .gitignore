@@ -6,3 +6,8 @@ notestoself.md
 *.so
 *.out
 test_board
+bench
+expected.txt
+test_expectimax
+test_expectimax.cpp
+testcpp.py
