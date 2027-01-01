@@ -12,11 +12,13 @@ def play_one(job):
     agent = agent_cls(**kwargs)
     g = game.Game(seed=seed)
     move_times = []
+
     while not game.game_over(g):
         t0 = time.perf_counter()
         next_move = agent.choose_move(g.board)
         g.next_turn(next_move)
         move_times.append(time.perf_counter() - t0)
+
     return seed, g.score, g.moves, g.max_tile, move_times
 
 def run(agent, kwargs, trials, workers=1):
@@ -82,11 +84,13 @@ if __name__ == "__main__":
     #runs.append(run(ExpectimaxAgent(heuristic=weighted,depth=2), 10))
     #runs.append(run(CppExpectimaxAgent(depth=4), 100))
 
-    runs.append(run(CppExpectimaxAgent, {"depth": 3}, trials=1000, workers=24))
+    mono_powers = [3.0]
+    for mono_power in mono_powers:
+        runs.append(run(CppExpectimaxAgent, {"depth": 3, "mono_power": mono_power}, trials=500, workers=24))
     
-    for agent in runs:
+    for mono_power, agent in zip(mono_powers, runs):
         #print(agent)
-        #print(f"Agent type number: {name}")
+        print(f"Agent mpower: {mono_power}")
         print(f"Average score: {sum(agent[0])/len(agent[0])} | Median score: {sorted(agent[0])[len(agent[0])//2]} | Max score: {max(agent[0])}")
         print(f"Average moves: {sum(agent[1])/len(agent[1])}")
         print(f"Highest tile: {max(agent[2])}")

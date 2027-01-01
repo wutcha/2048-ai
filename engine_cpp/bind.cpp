@@ -7,7 +7,7 @@ PYBIND11_MODULE(fast2048, m) {
     init_tables();
     
     py::class_<ExpectimaxAgent>(m, "ExpectimaxAgent")
-        .def(py::init<int>(), py::arg("depth"))
+        .def(py::init<int, double, double>(), py::arg("depth"), py::arg("steepness"), py::arg("mono_power"))
         .def("choose_move", [](ExpectimaxAgent& agent, Board b) {
             return static_cast<int>(agent.choose_move(b));
         });

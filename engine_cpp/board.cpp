@@ -67,7 +67,7 @@ in hex:
 
 */
 
-static Board transpose_board(Board b) {
+Board transpose_board(Board b) {
     constexpr Board no_shift = 0xF0000F0000F0000F;
     constexpr Board left_three = 0x0000F0000F0000F0;
     constexpr Board right_three = 0x0F0000F0000F0000;

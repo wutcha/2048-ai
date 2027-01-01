@@ -7,9 +7,9 @@ def to_int(board):
     return sum(board[r][c] << (4 * (4*r + c)) for r in range(4) for c in range(4))
 
 class CppExpectimaxAgent(Agent):
-    def __init__(self, depth):
+    def __init__(self, depth, steepness=2.0, mono_power=1.0):
         super().__init__(seed=0)
-        self.agent = fast2048.ExpectimaxAgent(depth)
+        self.agent = fast2048.ExpectimaxAgent(depth, steepness, mono_power)
 
     def choose_move(self, board):
         return DIRS[self.agent.choose_move(to_int(board))]

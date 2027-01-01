@@ -1,21 +1,48 @@
 #include "expectimax.h"
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <vector>
 
 static double snake_table[4][1<<16];
+static int empty_table[1<<16];
+static double mono_table[1<<16];
 
-static void init_snake_table() {
+static void init_snake_table(double steepness) {
     constexpr Board weights = 0xCDEFBA9845673210;
     for (int i = 0; i < (1<<16); ++i) {
         Row cur = Row(i);
         for (int r = 0; r < 4; ++r) {
             double total = 0.0;
             for (int c = 0; c < 4; ++c) {
-                total += (1<<(get_cell(weights, r, c) + ((cur >> (4*c)) & 0xF)));
+                int tile = ((cur >> (4*c)) & 0xF);
+                total += (1<<tile) * std::pow(steepness, get_cell(weights, r, c));
             }
             snake_table[r][i] = total;
         }
+    }
+}
+
+static void init_empty_table() {
+    for (int i = 0; i < (1<<16); ++i) {
+        int count = 0;
+        for (int c = 0; c < 4; ++c) {
+            count += (((i >> (4*c)) & 0xF)==0);
+        }
+        empty_table[i] = count;
+    }
+}
+
+static void init_mono_table(double mono_power) {
+    for (int i = 0; i < (1<<16); ++i) {
+        double down = 0.0;
+        double up = 0.0;
+        for (int r = 1; r < 4; ++r) {
+            double diff = std::pow((i>>(4*r))&0xF, mono_power) - std::pow((i>>(4*r-4))&0xF, mono_power);
+            if (diff < 0.0) down -= diff;
+            else if (diff > 0.0) up += diff;
+        }
+        mono_table[i] = std::min(down, up);
     }
 }
 
@@ -23,15 +50,33 @@ static double snake(Board b) {
     return snake_table[0][get_row(b,0)] + snake_table[1][get_row(b,1)] + snake_table[2][get_row(b,2)] + snake_table[3][get_row(b,3)];
 }
 
-ExpectimaxAgent::ExpectimaxAgent(int depth) {
+static double empty_cells(Board b) {
+    return empty_table[get_row(b,0)] + empty_table[get_row(b,1)] + empty_table[get_row(b,2)] + empty_table[get_row(b,3)];
+}
+
+static double monotonicity(Board b) {
+    Board tb = transpose_board(b);
+    return mono_table[get_row(b,0)] + mono_table[get_row(b,1)] + mono_table[get_row(b,2)] + mono_table[get_row(b,3)] + mono_table[get_row(tb,0)] + mono_table[get_row(tb,1)] + mono_table[get_row(tb,2)] + mono_table[get_row(tb,3)];
+}
+
+static double custom_heuristic(Board b) {
+    constexpr double B = 100000;
+    constexpr double w_empty = 100;
+    constexpr double w_mono = 1;
+    return B + w_empty * empty_cells(b) - w_mono * monotonicity(b);
+}
+
+ExpectimaxAgent::ExpectimaxAgent(int depth, double steepness, double mono_power) {
     max_depth = depth;
     chance_cache.resize(depth+1);
     max_cache.resize(depth+1);
-    init_snake_table();
+    init_snake_table(steepness);
+    init_empty_table();
+    init_mono_table(mono_power);
 }
 
 double ExpectimaxAgent::value_max(Board b, int depth) {
-    if (!depth) return snake(b);
+    if (!depth) return custom_heuristic(b) + 0*snake(b);
     auto& cache = max_cache[depth];
     auto it = cache.find(b);
     if (it != cache.end()) return it->second;
