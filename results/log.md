@@ -1,66 +1,23 @@
 # Super base log
-### RandomAgent  
-Core Strategy: Select randomly between valid moves each turn.  
-Seed: 0  
-Time: 3.7417 seconds  
-Average score: 1126.912  
-Median score: 452  
-Max score: 3184  
-Average moves: 120.64  
-| Tile | Count |
-|---|---|
-| 8 | 96 |
-| 7 | 469 |
-| 6 | 378 | 
-| 5 | 55 | 
-| 4 | 2 | 
+### Dec 13: Simple agents
 
-### GreedyAgent  
-Core Strategy: Select move that results in greatest immediate score increase. Tiebreakers broken through order DOWN -> LEFT -> RIGHT -> UP  
-Time: 11.8492 seconds  
-Average score: 3031.448  
-Median score: 1112  
-Max score: 9040  
-Average moves: 256.379  
-| Tile | Count |
-|---|---|
-| 9 | 128 |
-| 8 | 468 |
-| 7 | 342 |
-| 6 | 60 | 
-| 5 | 2 | 
+1,000 games each
 
-### CornerAgent  
-Core Strategy: Always follow first valid move in order of DOWN -> LEFT -> RIGHT -> UP  
-Time: 14.0922 seconds  
-Average score: 2523.772  
-Median score: 916  
-Max score: 7424  
-Average moves: 223.707  
-| Tile | Count |
-|---|---|
-| 9 | 43 |
-| 8 | 461 |
-| 7 | 400 |
-| 6 | 89 | 
-| 5 | 7 | 
+| Agent | Strategy | Mean | Median | Max | Avg moves | %128 | %256 | %512 | %1024 | %2048 | Total time |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Random | Random legal move (seed 0) | 1127 | 1076 | 3184 | 121 | 56.5% | 9.6% | 0% | 0% | 0% | 3.7 s |
+| Greedy | Highest immediate score, ties broken by DOWN, LEFT, RIGHT, UP | 3031 | 2808 | 9040 | 256 | 93.8% | 59.6% | 12.8% | 0% | 0% | 11.8 s |
+| Corner | First legal move in order DOWN, LEFT, RIGHT, UP | 2524 | 2452 | 7424 | 224 | 90.4% | 50.4% | 4.3% | 0% | 0% | 14.1 s |
 
-### MonteCarloAgent
-Core Strategy: At each turn for each legal move, simulate k full games (with a max move depth). Return the move with the highest average score.  
-MonteCarlo(k=10, RandomAgent, cap_moves=50), 50 trials  
-Time: 958.8407 seconds
-Average score: 16246.0  
-Median score: 15476  
-Max score: 34796  
-Average moves: 911.74  
-| Tile | Count |
-|---|---|
-| 11 | 12 |
-| 10 | 30 |
-| 9 | 6 |
-| 8 | 2 |
+### Dec 14: Monte Carlo
 
-### ExpectimaxAgent
+50 games
+
+| Agent | Strategy | Mean | Median | Max | Avg moves | %256 | %512 | %1024 | %2048 | Total time |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MonteCarlo (k=10, cap=50) | Simulate 10 random games per legal move, up to 50 moves each, and pick the best average | 16246 | 15476 | 34796 | 912 | 100% | 96% | 84% | 24% | 958.8 s |
+
+### Dec 18: ExpectimaxAgent
 Core Strategy: Follow expectimax algorithm. Simplified, choose move that returns greatest expected value if choosing the "best" future moves.  
 | Agent | Settings | Games | Mean | Median | Avg moves | %512 | %1024 | %2048 | %4096 | s/move |
 |---|---|---|---|---|---|---|---|---|---|---|
