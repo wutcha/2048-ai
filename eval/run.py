@@ -7,7 +7,15 @@ import time
 from collections import Counter
 from multiprocessing import Pool
 
-def play_one(job):
+def show(g):
+    lines = []
+    for row in g.board:
+        lines.append("".join(f"{2**t if t else '.':>7}" for t in row))
+        lines.append("")
+    lines.append(f"score: {g.score}   move: {g.moves}")
+    print("\033[H" + "\033[K\n".join(lines) + "\033[J", end="", flush=True)
+
+def play_one(job, watch=False):
     agent_cls, kwargs, seed = job
     agent = agent_cls(**kwargs)
     g = game.Game(seed=seed)
@@ -18,6 +26,8 @@ def play_one(job):
         next_move = agent.choose_move(g.board)
         g.next_turn(next_move)
         move_times.append(time.perf_counter() - t0)
+        if watch:
+            show(g)
 
     return seed, g.score, g.moves, g.max_tile, move_times
 
@@ -89,10 +99,12 @@ if __name__ == "__main__":
 
     settings = []
 
-    for empty in w_empties:
-        settings.append(empty)
-        runs.append(run(CppExpectimaxAgent, {"depth": 4, "steepness":2.0, "mono_power": 4, "w_empty": empty, "w_mono": 1, "w_merge": empty}, trials=1000, workers=24))
+    # for empty in w_empties:
+    #     settings.append(empty)
+    #     runs.append(run(CppExpectimaxAgent, {"depth": 4, "steepness":2.0, "mono_power": 4, "w_empty": empty, "w_mono": 1, "w_merge": empty, "use_snake": 0.0}, trials=100, workers=24))
     
+    play_one((CppExpectimaxAgent,{"depth": 4, "steepness":2.0, "mono_power": 4, "w_empty": 300, "w_mono": 1, "w_merge": 300, "use_snake": 0.0},1135), watch=True)
+
     for setting, agent in zip(settings, runs):
         #print(agent)
         print(f"w_empty=w_merge: {setting}")

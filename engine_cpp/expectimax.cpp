@@ -1,5 +1,6 @@
 #include "expectimax.h"
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <limits>
 #include <vector>
@@ -9,6 +10,8 @@ static int empty_table[1<<16];
 static double mono_table[1<<16];
 static double combined_row_table[1<<16];
 static double combined_col_table[1<<16];
+
+static bool use_snake;
 
 static double w_empty, w_mono, w_merge;
 
@@ -54,9 +57,9 @@ static double snake(Board b) {
     return snake_table[0][get_row(b,0)] + snake_table[1][get_row(b,1)] + snake_table[2][get_row(b,2)] + snake_table[3][get_row(b,3)];
 }
 
-// static double empty_cells(Board b) {
-//     return empty_table[get_row(b,0)] + empty_table[get_row(b,1)] + empty_table[get_row(b,2)] + empty_table[get_row(b,3)];
-// }
+static double empty_cells(Board b) {
+    return empty_table[get_row(b,0)] + empty_table[get_row(b,1)] + empty_table[get_row(b,2)] + empty_table[get_row(b,3)];
+}
 
 // static double monotonicity(Board b) {
 //     Board tb = transpose_board(b);
@@ -81,10 +84,20 @@ static double custom_heuristic(Board b) {
     return B + combined_row_table[get_row(b,0)] + combined_row_table[get_row(b,1)] + combined_row_table[get_row(b,2)] + combined_row_table[get_row(b,3)] + combined_col_table[get_row(tb,0)] + combined_col_table[get_row(tb,1)] + combined_col_table[get_row(tb,2)] + combined_col_table[get_row(tb,3)];
 }
 
+static int distinct_tiles(Board b) {
+    int seen = 0;
+    for (int i = 0; i < 16; ++i) {
+        int tile = (b>>(4*i))&0xF;
+        if (tile) seen |= (1<<tile);
+    }
+    return std::popcount(unsigned(seen));
+    
+}
+
 ExpectimaxAgent::ExpectimaxAgent(int depth, std::vector<double> weights) {
     max_depth = depth;
-    chance_cache.resize(depth+1);
-    max_cache.resize(depth+1);
+    chance_cache.resize(17);
+    max_cache.resize(17);
     
     w_empty = weights[2];
     w_mono = weights[3];
@@ -95,10 +108,12 @@ ExpectimaxAgent::ExpectimaxAgent(int depth, std::vector<double> weights) {
     init_mono_table(weights[1]);
     init_combined_tables();
 
+    use_snake = (weights[5]==1);
+
 }
 
-double ExpectimaxAgent::value_max(Board b, int depth) {
-    if (!depth) return 0*custom_heuristic(b) + snake(b);
+double ExpectimaxAgent::value_max(Board b, int depth, double prob) {
+    if (!depth || prob < 0.0001) return use_snake ? snake(b) : custom_heuristic(b);
     auto& cache = max_cache[depth];
     auto it = cache.find(b);
     if (it != cache.end()) return it->second;
@@ -108,7 +123,7 @@ double ExpectimaxAgent::value_max(Board b, int depth) {
         Dir d = static_cast<Dir>(i);
         Board new_board = move(b, d);
         if (b != new_board) {
-            double tile_ev = ExpectimaxAgent::value_chance(new_board, depth);
+            double tile_ev = ExpectimaxAgent::value_chance(new_board, depth, prob);
             max_heuristic = std::max(max_heuristic, tile_ev);
         }
     }
@@ -117,20 +132,19 @@ double ExpectimaxAgent::value_max(Board b, int depth) {
     return max_heuristic;
 }
 
-double ExpectimaxAgent::value_chance(Board b, int depth) {
+double ExpectimaxAgent::value_chance(Board b, int depth, double prob) {
     auto& cache = chance_cache[depth];
     auto it = cache.find(b);
     if (it != cache.end()) return it->second;
 
 
     double total_heuristic = 0;
-    int n = 0;
+    int n = empty_cells(b);
     for (int i = 0; i < 4; ++i) {
         for (int j = 0; j < 4; ++j) {
             if (!get_cell(b, i, j)) {
-                total_heuristic += (value_max(set_cell(b, i, j, 1), depth-1) * 0.9);
-                total_heuristic += (value_max(set_cell(b, i, j, 2), depth-1) * 0.1);
-                n++;
+                total_heuristic += (value_max(set_cell(b, i, j, 1), depth-1, 0.9 * prob / n) * 0.9);
+                total_heuristic += (value_max(set_cell(b, i, j, 2), depth-1, 0.1 * prob / n) * 0.1);
             }
         }
     }
@@ -149,7 +163,7 @@ Dir ExpectimaxAgent::choose_move(Board b) {
         Dir d = static_cast<Dir>(i);
         Board new_board = move(b,d);
         if (b == new_board) continue;
-        double value = value_chance(new_board, max_depth);
+        double value = value_chance(new_board, std::max(max_depth, distinct_tiles(b)-3), 1.0);
         if (value > max_value) {
             max_value = value;
             ret_direction = d;
