@@ -22,7 +22,7 @@ def play_one(job):
     return seed, g.score, g.moves, g.max_tile, move_times
 
 def run(agent, kwargs, trials, workers=1):
-    jobs = [(agent, kwargs, seed) for seed in range(trials)]
+    jobs = [(agent, kwargs, seed) for seed in range(1000,trials+1000)]
     results = []
     with Pool(workers) as pool:
         for i, res in enumerate(pool.imap_unordered(play_one, jobs), 1):
@@ -84,13 +84,18 @@ if __name__ == "__main__":
     #runs.append(run(ExpectimaxAgent(heuristic=weighted,depth=2), 10))
     #runs.append(run(CppExpectimaxAgent(depth=4), 100))
 
-    mono_powers = [3.0]
-    for mono_power in mono_powers:
-        runs.append(run(CppExpectimaxAgent, {"depth": 3, "mono_power": mono_power}, trials=500, workers=24))
+    w_empties = [300]
+    #w_merge = [, 300, 1000]
+
+    settings = []
+
+    for empty in w_empties:
+        settings.append(empty)
+        runs.append(run(CppExpectimaxAgent, {"depth": 4, "steepness":2.0, "mono_power": 4, "w_empty": empty, "w_mono": 1, "w_merge": empty}, trials=1000, workers=24))
     
-    for mono_power, agent in zip(mono_powers, runs):
+    for setting, agent in zip(settings, runs):
         #print(agent)
-        print(f"Agent mpower: {mono_power}")
+        print(f"w_empty=w_merge: {setting}")
         print(f"Average score: {sum(agent[0])/len(agent[0])} | Median score: {sorted(agent[0])[len(agent[0])//2]} | Max score: {max(agent[0])}")
         print(f"Average moves: {sum(agent[1])/len(agent[1])}")
         print(f"Highest tile: {max(agent[2])}")

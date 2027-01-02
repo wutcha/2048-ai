@@ -7,6 +7,10 @@
 static double snake_table[4][1<<16];
 static int empty_table[1<<16];
 static double mono_table[1<<16];
+static double combined_row_table[1<<16];
+static double combined_col_table[1<<16];
+
+static double w_empty, w_mono, w_merge;
 
 static void init_snake_table(double steepness) {
     constexpr Board weights = 0xCDEFBA9845673210;
@@ -50,33 +54,51 @@ static double snake(Board b) {
     return snake_table[0][get_row(b,0)] + snake_table[1][get_row(b,1)] + snake_table[2][get_row(b,2)] + snake_table[3][get_row(b,3)];
 }
 
-static double empty_cells(Board b) {
-    return empty_table[get_row(b,0)] + empty_table[get_row(b,1)] + empty_table[get_row(b,2)] + empty_table[get_row(b,3)];
-}
+// static double empty_cells(Board b) {
+//     return empty_table[get_row(b,0)] + empty_table[get_row(b,1)] + empty_table[get_row(b,2)] + empty_table[get_row(b,3)];
+// }
 
-static double monotonicity(Board b) {
-    Board tb = transpose_board(b);
-    return mono_table[get_row(b,0)] + mono_table[get_row(b,1)] + mono_table[get_row(b,2)] + mono_table[get_row(b,3)] + mono_table[get_row(tb,0)] + mono_table[get_row(tb,1)] + mono_table[get_row(tb,2)] + mono_table[get_row(tb,3)];
+// static double monotonicity(Board b) {
+//     Board tb = transpose_board(b);
+//     return mono_table[get_row(b,0)] + mono_table[get_row(b,1)] + mono_table[get_row(b,2)] + mono_table[get_row(b,3)] + mono_table[get_row(tb,0)] + mono_table[get_row(tb,1)] + mono_table[get_row(tb,2)] + mono_table[get_row(tb,3)];
+// }
+
+// static double merges(Board b) {
+//     return empty_cells(move(b, LEFT)) + empty_cells(move(b, UP)) - 2 * empty_cells(b);
+// }
+
+static void init_combined_tables() {
+    for (int i = 0; i < (1<<16); ++i) {
+        int merges = empty_table[(move(Board(i), LEFT))&0xFFFF] - empty_table[i];
+        combined_col_table[i] = w_merge * merges - w_mono * mono_table[i];
+        combined_row_table[i] = w_empty * empty_table[i] + combined_col_table[i];
+    }
 }
 
 static double custom_heuristic(Board b) {
-    constexpr double B = 100000;
-    constexpr double w_empty = 100;
-    constexpr double w_mono = 1;
-    return B + w_empty * empty_cells(b) - w_mono * monotonicity(b);
+    constexpr double B = 1000000;
+    Board tb = transpose_board(b);
+    return B + combined_row_table[get_row(b,0)] + combined_row_table[get_row(b,1)] + combined_row_table[get_row(b,2)] + combined_row_table[get_row(b,3)] + combined_col_table[get_row(tb,0)] + combined_col_table[get_row(tb,1)] + combined_col_table[get_row(tb,2)] + combined_col_table[get_row(tb,3)];
 }
 
-ExpectimaxAgent::ExpectimaxAgent(int depth, double steepness, double mono_power) {
+ExpectimaxAgent::ExpectimaxAgent(int depth, std::vector<double> weights) {
     max_depth = depth;
     chance_cache.resize(depth+1);
     max_cache.resize(depth+1);
-    init_snake_table(steepness);
+    
+    w_empty = weights[2];
+    w_mono = weights[3];
+    w_merge = weights[4];
+
+    init_snake_table(weights[0]);
     init_empty_table();
-    init_mono_table(mono_power);
+    init_mono_table(weights[1]);
+    init_combined_tables();
+
 }
 
 double ExpectimaxAgent::value_max(Board b, int depth) {
-    if (!depth) return custom_heuristic(b) + 0*snake(b);
+    if (!depth) return 0*custom_heuristic(b) + snake(b);
     auto& cache = max_cache[depth];
     auto it = cache.find(b);
     if (it != cache.end()) return it->second;

@@ -5,7 +5,7 @@
 
 class ExpectimaxAgent { 
     public:
-        explicit ExpectimaxAgent(int depth, double steepness, double mono_power);
+        explicit ExpectimaxAgent(int depth, std::vector<double> weights);
         Dir choose_move(Board b);
     private:
         int max_depth;
